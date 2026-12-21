@@ -51,7 +51,13 @@ function makeCovering(Type, position = 0, sendUpdate = () => {}, operationTime =
     context,
     getService: () => service,
   })
-  return { characteristicUpdates, context, covering, errors, writes }
+  return {
+    characteristicUpdates,
+    context,
+    covering,
+    errors,
+    writes,
+  }
 }
 
 const bothOff = [
@@ -333,7 +339,10 @@ for (const [name, Type] of [
       const failure = new Error('Mocked transport failure')
       const { covering, errors, writes } = makeCovering(Type, 50, () => Promise.reject(failure))
 
-      await Promise.all([covering.internalPositionUpdate(100), covering.internalPositionUpdate(0)])
+      await Promise.all([
+        covering.internalPositionUpdate(100),
+        covering.internalPositionUpdate(0),
+      ])
 
       assert.deepEqual(writes, [openOn, bothOff, bothOff])
       assert.deepEqual(errors[0].errors, [failure, failure])
@@ -405,7 +414,13 @@ for (const [name, Type] of [
 
       recovery.resolve()
       await setImmediate()
-      assert.deepEqual(writes, [openOn, openOff, bothOff, bothOff, closeOn])
+      assert.deepEqual(writes, [
+        openOn,
+        openOff,
+        bothOff,
+        bothOff,
+        closeOn,
+      ])
       assert.equal(context.cacheTargetPosition, 0)
     })
 
@@ -423,7 +438,10 @@ for (const [name, Type] of [
         }
       })
 
-      await Promise.all([covering.internalPositionUpdate(100), covering.internalPositionUpdate(50)])
+      await Promise.all([
+        covering.internalPositionUpdate(100),
+        covering.internalPositionUpdate(50),
+      ])
 
       assert.deepEqual(writes, [openOn, bothOff, bothOff])
       assert.deepEqual(errors[0].errors, [failure, failure])
